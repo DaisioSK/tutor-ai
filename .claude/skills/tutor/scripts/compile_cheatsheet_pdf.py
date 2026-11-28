@@ -3,7 +3,7 @@
 Compile cheatsheet/*.md into a single print-friendly PDF.
 
 Usage:
-    python3 compile_cheatsheet_pdf.py <course_cheatsheet_dir> [output_pdf_path] [--flow]
+    python3 compile_cheatsheet_pdf.py <course_cheatsheet_dir> [output_pdf_path] [--flow] [--lang en]
 
 Collects every `NN-*.md` / `NNx-*.md` (e.g. 03a-, 03b-) in order; other .md files are ignored.
 
@@ -412,6 +412,11 @@ def main():
 
     flow = "--flow" in sys.argv
     args = [a for a in sys.argv[1:] if a != "--flow"]
+    lang = "zh"
+    if "--lang" in args:                      # --lang en: 英文版 (输入是 cheatsheet.en/)
+        i = args.index("--lang")
+        lang = args[i + 1]
+        del args[i:i + 2]
     cs_dir = Path(args[0]).resolve()
     output_pdf = Path(args[1]).resolve() if len(args) >= 2 else cs_dir / "full-cheatsheet.pdf"
 
@@ -427,10 +432,12 @@ def main():
         print(f"  {f.name}", file=sys.stderr)
 
     course_name = cs_dir.parent.name
-    title = course_name.replace("-", " ").title() + " · 速查"
+    title = course_name.replace("-", " ").title() + (" · Cheat Sheet" if lang == "en" else " · 速查")
 
     cjk_path, emoji_path, _ = find_fonts()
     html_doc = build_full_html(files, title)
+    if lang == "en":
+        html_doc = html_doc.replace('<html lang="zh-CN">', '<html lang="en">', 1)
     css = build_css(cjk_path, emoji_path) + (FLOW_CSS if flow else "")
 
     font_config = FontConfiguration()
@@ -445,6 +452,9 @@ def main():
     print(f"✓ PDF generated: {output_pdf} ({size_kb} KB)", file=sys.stderr)
 
     check_font_assignment(output_pdf)
+    if lang == "en":
+        # 内容门禁按中文标记写，已在中文版上跑过；英文版和中文版的一致性由 check_en.py 查
+        return
     check_sections_self_contained(files)
     check_worked_examples(files)
 

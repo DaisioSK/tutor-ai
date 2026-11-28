@@ -25,7 +25,7 @@ PDF 是这本书唯一的成品，而它是在手机上一页 A5 一页 A5 顺�
 ### 1 · compile — 组书
 
 ```
-python3 .claude/skills/full-learn/scripts/compile_story_pdf.py output/<课>/full-learn
+python3 ${CLAUDE_SKILL_DIR}/scripts/compile_story_pdf.py output/<课>/full-learn
 #  → output/<课>/full-learn/book.pdf          全书（编完自动跑 verify_pdf.py）
 #  ... --only 3 [--with-front]                单章预览 → book-ch03.pdf，不覆盖全书（⏸2 样章审阅；可带书首）
 #  ... --no-goals                             不印 ✅ 目标块（MD 里照留）
@@ -73,7 +73,7 @@ CJK 自动探测：WSL 下 Windows 雅黑 → 黑体 → 宋体 → Noto CJK →
 ### 7 · layout_check
 
 ```
-python3 .claude/skills/full-learn/scripts/verify_teach.py output/<课>/full-learn book/03-<slug>.md --layout-only
+python3 ${CLAUDE_SKILL_DIR}/scripts/verify_teach.py output/<课>/full-learn book/03-<slug>.md --layout-only
 ```
 
 只查排版、不查结构，目标形态是直接接受 `book/` 目录、逐章汇总。源码层：围栏数为奇数（未闭合会把后文当代码）；表格行先模拟数学转换再数竖线；表格 > 4 列；单元格无空格长串 > 36 字符 WARN（跳过分隔行，链接只算文字）；代码行宽 > 70 单位；ASCII 图右边框错位（连续框线行渲染宽差 > 0.5 且边框前含 CJK，改左锚定或去中文）；不认识的 LaTeX 命令列名；残留 `$$`、`\(`、`\[` 或像公式的 `$…$` 给行号（`$$$` 散文与金额排除）；行内公式过长；章短名、节标题超长。通过时打印回执"数学: display N 块 · 行内 M 处"。PDF 层（编译后）：任一 span 的 x1 > 页宽 − 8pt 即溢出（拆长行或缩表列）；字体分配。

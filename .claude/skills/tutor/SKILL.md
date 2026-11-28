@@ -4,6 +4,10 @@ description: >
   智能课程辅导技能。读取课件PDF，构建知识图谱和心智模型，渐进式教学。
   适用于备考复习、课程梳理、知识点定位、笔记审阅。
   当用户提到"复习"、"备考"、"知识点"、"课程"、"大图"、"笔记"时自动触发。
+  Course tutor for students: turns lecture slides (PDF/PPTX/DOCX) into a concept map, a story-style
+  study handout, quizzes, note reviews, exam prep and a printable cheat sheet. Use when the user wants
+  to study, revise or prepare for an exam from their lecture slides. Every file it writes comes in
+  English and Chinese.
 argument-hint: "[course-name] [scan|story|teach|quiz|check|map|exam-prep|cheatsheet]"
 allowed-tools: Read Glob Grep Bash Write Edit Agent TodoWrite WebFetch WebSearch
 effort: max
@@ -98,8 +102,9 @@ effort: max
 ## 解释风格（严格遵守）
 
 ### 语言
-- 中文为主体，重要概念后附英文术语和缩写，如"虚拟内存 (Virtual Memory, VM)"
-- 首次出现的专有名词必须给英文，之后可只用中文
+- **对话**：用用户的语言回答；看不出用户用什么语言（例如只敲了 `/tutor os scan`）时用英文。只在对话里回答的命令（teach、quiz、check、自然提问）就按这条。
+- **写成文件的交付**：先写中文版（下面的规范都按中文写），过完门禁后再出英文版，两份都交付。英文版是默认语言、也是给用户看的第一份。做法、放哪、门禁见 [english-version.md](references/english-version.md)。
+- 中文版里：中文为主体，重要概念后附英文术语和缩写，如"虚拟内存 (Virtual Memory, VM)"；首次出现的专有名词必须给英文，之后可只用中文。
 
 ### 每个概念必须覆盖（精炼，不啰嗦）
 1. **直觉** — 日常类比或画面感，秒懂
@@ -170,6 +175,7 @@ effort: max
 2. Read 加载 `${CLAUDE_SKILL_DIR}/references/` 下对应指令文件
 3. 按指令文件中的步骤执行
 4. 执行过程中严格遵守上述核心原则和解释风格
+5. 命令写出了交付文件（scan、story、exam-prep、cheatsheet、assignment、map），中文版过完门禁后，按 [english-version.md](references/english-version.md) 出英文版、过 `check_en.py`、编英文 PDF，最后告诉用户两份各在哪
 
 ---
 
@@ -182,7 +188,7 @@ effort: max
 
 功能:
 - 自动检测 Python 解释器（跨平台: Linux/Mac/Windows/WSL）
-- 自动安装缺失依赖 (pymupdf, python-docx, python-pptx)
+- 缺依赖不自动安装：走后备提取路径，结束时打印缺哪些包和安装命令，由用户决定装不装
 - 多 fallback: pymupdf → pdftotext(poppler) → pdfminer
 - 输出到 `output/{课程名}/raw/*.txt` + `_manifest.json`
 - 跳过 Zone.Identifier 等系统文件
@@ -215,7 +221,7 @@ scan 命令会自动调用此脚本。如果提取结果已存在且文件一致
 ## Skill 目录结构
 
 ```
-.claude/skills/tutor/
+tutor/                                    ← 本 skill 目录（${CLAUDE_SKILL_DIR}）
 ├── SKILL.md                              ← Layer 1: 元信息 + 核心指令 (始终加载)
 ├── references/                           ← Layer 2: 按需加载的命令指令
 │   ├── instructions-scan.md
@@ -229,14 +235,18 @@ scan 命令会自动调用此脚本。如果提取结果已存在且文件一致
 │   ├── instructions-navigate.md
 │   ├── instructions-exam-prep.md
 │   ├── instructions-cheatsheet.md        ← cheatsheet 命令工作流（自有压缩格式，不受 writing-craft 约束）
-│   └── instructions-ask.md
+│   ├── instructions-ask.md
+│   ├── english-version.md                ← 英文版：哪些文件要译、怎么译、门禁、编 PDF
+│   └── lecture-flow-template.md          ← 讲者脉络提取模板（scan 用；full-learn 有同一份）
 └── scripts/                              ← Layer 3: 可执行资源
     ├── extract.py                        ← 课件文本提取 (PDF/DOCX/PPTX)
     ├── extract_figures.py                ← 课件原图裁切 (raw/figures/ + _figures.json)，story 嵌图用
-    ├── compile_story_pdf.py              ← 教学故事链编译为 PDF（全书合并；--only 出单篇）
+    ├── compile_story_pdf.py              ← 教学故事链编译为 PDF（全书合并；--only 出单篇；--lang en 出英文版）
     ├── latex_to_html.py                  ← MD 里的 LaTeX → HTML（零依赖；WeasyPrint 不跑 JS）
     ├── verify_teach.py                   ← 门禁：内容覆盖（KP/页/导读条/分钟/预算/教学目标/只增不减）+ PDF 排版（围栏/表格未被竖线切坏/行宽/边框/LaTeX 可渲染），交付前必跑；--layout-only 只查排版（Arc 模式适用）
-    └── compile_cheatsheet_pdf.py         ← 速查手册编译为打印友好 PDF（紧凑布局）
+    ├── compile_cheatsheet_pdf.py         ← 速查手册编译为打印友好 PDF（紧凑布局）；--lang en 出英文版
+    └── check_en.py                       ← 英文版门禁：和中文版结构一致、无漏译、无压缩
+requirements.txt                          ← Python 依赖（python3 -m pip install -r requirements.txt）
 ```
 
 ## 项目目录约定
@@ -271,4 +281,6 @@ output/[course-name]/        ← 自动生成
       ├── 00-index.md        ← 1 页导航 (题型分布 + 每章一行)
       ├── {N}-{topic}.md     ← 每个知识区一个文件，约 2 页 A4
       └── full-cheatsheet.pdf ← 紧凑印刷版 (A4 纵向、紧凑边距)
+  teach.en/ cheatsheet.en/ exam-prep.en/ course-outline.en.md mental-model.en.md …
+                             ← 英文版：和中文版同名同层级（见 references/english-version.md）
 ```

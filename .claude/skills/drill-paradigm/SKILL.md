@@ -51,7 +51,7 @@ argument-hint: "<题目 md 路径或题号>"
 
 - 位置：题目 md 里，`## 易错点` 之后、`## QA` 之前，标题写 `## 范式（做完这题的总结）`。
 - 块标题用 `**粗体**`。不能用 `###` 或 `####`：编译器会把它们当成小问，套上小问面板。
-- 用 `.claude/skills/tutor/scripts/compile_drill_pdf.py <md>` 编译。编译器的处理：
+- 用 `${CLAUDE_SKILL_DIR}/../tutor/scripts/compile_drill_pdf.py <md>` 编译。编译器的处理：
   - `## 范式` 套进棕色面板；
   - `例：…` 变成灰框，另起一行，和步骤分开；
   - `直觉：…` 变成绿色行。
@@ -65,7 +65,7 @@ argument-hint: "<题目 md 路径或题号>"
 - 已经有的关键字不重写，只在文末「## 覆盖」里补一行；只有新操作才加新标题。别的块要用到已有操作时，写一句"先 X（见「X」）"，不重复讲。
 - 内容原样搬过来，不改写、不拆块、不改名。组织靠标题，不靠改内容。
 - 新块和已有的某块其实是同一件事（例如"变量消元 VE"和"数值求概率表"）：两块合成一个更好的版本，保留两边调好的步骤，标题里并列两边的关键字（`### 数值求概率表 / 变量消元 VE / ELIMINATE / …`），保证查哪个词都能找到这一块。
-- 改完跑 `.claude/skills/tutor/scripts/check_cheat.py <drill_dir>`，然后编译 PDF。
+- 改完跑 `${CLAUDE_SKILL_DIR}/../tutor/scripts/check_cheat.py <drill_dir>`，然后编译 PDF。
 
 ## 对照样例（举例：一道"有向图 → 无向图"的题）
 

@@ -16,7 +16,7 @@ Tutor.ai — 课件内容提取脚本
 
 支持: .pdf, .docx, .pptx, .md, .txt
 约定: references/ books/ textbooks/ 子目录视为参考书，跳过提取但记入 manifest.skipped
-依赖: pymupdf (自动安装)
+依赖: pymupdf（缺了不自动安装：走后备提取，结束时打印安装命令）
 """
 
 import sys
@@ -33,26 +33,35 @@ DEPENDENCIES = {
     "fitz": "pymupdf",
     "docx": "python-docx",
     "pptx": "python-pptx",
+    "pdfminer": "pdfminer.six",
 }
 
 
+_MISSING = set()
+
+
 def ensure_dependency(import_name: str) -> bool:
+    """只检查，不安装：缺包就记下来，走后备提取路径，结束时统一提示怎么装。
+
+    不在用户机器上静默 pip install —— 装不装、装到哪个环境，由用户决定。
+    """
     try:
         importlib.import_module(import_name)
         return True
     except ImportError:
         pip_name = DEPENDENCIES.get(import_name, import_name)
-        print(f"  [setup] Installing {pip_name} ...")
-        try:
-            subprocess.check_call(
-                [sys.executable, "-m", "pip", "install", pip_name, "-q"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            )
-            importlib.import_module(import_name)
-            return True
-        except Exception as e:
-            print(f"  [warn] Failed to install {pip_name}: {e}")
-            return False
+        if pip_name not in _MISSING:
+            print(f"  [warn] 缺少 {pip_name}（Missing {pip_name}），改用后备方式", file=sys.stderr)
+        _MISSING.add(pip_name)
+        return False
+
+
+def report_missing():
+    sys.stdout.flush()                          # 让提示排在输出最后
+    if _MISSING:
+        pkgs = " ".join(sorted(_MISSING))
+        print(f"\n[deps] 缺少依赖 / Missing dependencies: {pkgs}\n"
+              f"       安装 / Install:  {sys.executable} -m pip install {pkgs}", file=sys.stderr)
 
 
 # ---------------------------------------------------------------------------
@@ -346,6 +355,8 @@ def main():
             res = extractor(filepath, visuals_dir=visuals_dir, file_stem=file_stem)
             text, visual_pages = res[0], res[1]
             warnings = list(res[2]) if len(res) > 2 else []
+            if text.startswith("[ERROR]"):          # 所有提取路径都失败（多半是缺依赖）
+                raise RuntimeError(text)
             out_path = os.path.join(output_dir, file_stem + ".txt")
             with open(out_path, "w", encoding="utf-8") as fout:
                 fout.write(text)
@@ -399,6 +410,7 @@ def main():
         print(f"Visual pages index: {vp_path}")
 
     print(f"Manifest: {manifest_path}")
+    report_missing()
 
 
 if __name__ == "__main__":

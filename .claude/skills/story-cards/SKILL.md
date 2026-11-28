@@ -21,7 +21,7 @@ allowed-tools: Read Glob Grep Bash Write Edit Agent
   - `book/99-back.md` 附录 A（往年题 → 节，决定 🎯）；
   - `work/book-skeleton.md`（卷、块）；
   - `reader.md`；
-  - **讲者脉络** `output/<课程>/lecture-flow/L*.md`（full-learn ingest / tutor scan 产出；没有就先按 `full-learn/templates/lecture-flow.md` 抽）：老师每讲的开场问题、过渡、例子、原话和逐步评价。世界、故事、前瞻章节都以它为底。
+  - **讲者脉络** `output/<课程>/lecture-flow/L*.md`（full-learn ingest / tutor scan 产出；没有就先按 `${CLAUDE_SKILL_DIR}/../full-learn/templates/lecture-flow.md` 抽）：老师每讲的开场问题、过渡、例子、原话和逐步评价。世界、故事、前瞻章节都以它为底。
   
   有速查册（`output/<课程>/cheatsheet*/`）就一并用来对照陷阱。没有 full-learn 书时，先跑 full-learn。
 - **产物**：`output/<课程>/story/`：
@@ -44,11 +44,11 @@ allowed-tools: Read Glob Grep Bash Write Edit Agent
 | `check` | 调度者 | `python3 scripts/assemble.py <O> <book_dir>` 拼表，出 HTML 与手机版 PDF；再跑 `python3 scripts/check.py <O>/story-table.md <book_dir>`、`python3 scripts/forward.py <O>/story-table.md`（超前引用，要全表才查得出），以及每幕各跑一次 `scripts/concepts.py`。有问题就把那几行发回对应幕的作者修 | `templates/revise-act.md` |
 | `render` | 调度者 | `assemble.py` 已出 `story.html`（桌面：左侧目录，正文居中，技术要点 / 联系 / 计算样例三栏并排，卡片标签带章名与节名）和 `story.pdf`（手机：110×195mm 单栏）；抽一两页转 PNG 看。可选课件定位：`<book_dir>/../source-map.json`（§N.M → lecture、scribe 节号与页、slides 起止页；人工对过 slides 标题再定稿），有它时节名后加括号「（L2 Slides p.19–21）」、幕 / 集标题下加 📍 页段，目录与书签不放 | — |
 
-调度者只发填好的模板，不另写长说明。world 那一步定下的意象对照表和集表，是各幕并行写作时彼此对齐的唯一依据。
+调度者只发填好的模板，不另写长说明。模板里的 `{S}` 填本 skill 目录（`${CLAUDE_SKILL_DIR}` 的实际路径），`{R}` 填项目根目录。world 那一步定下的意象对照表和集表，是各幕并行写作时彼此对齐的唯一依据。
 
 **调度者清单（照着走，一轮做完）**
 1. 确认 full-learn 工作区齐全：`book/`、`99-back.md` 附录 A、`work/book-skeleton.md`、`reader.md`；找出速查册路径（没有就写"无"）。
-2. 确认讲者脉络 `lecture-flow/` 齐全（缺就先按 `full-learn/templates/lecture-flow.md` 并行抽）。发 `templates/world.md`（一个 agent），等它交回 `world.md`、`parts/0-head.md`、`parts/9-tail.md`。有了集表就跑 `scripts/preview_index.py`，再写 `parts/1-preview.md`（`templates/preview.md`），可与第 3 步并行。
+2. 确认讲者脉络 `lecture-flow/` 齐全（缺就先按 `${CLAUDE_SKILL_DIR}/../full-learn/templates/lecture-flow.md` 并行抽）。发 `templates/world.md`（一个 agent），等它交回 `world.md`、`parts/0-head.md`、`parts/9-tail.md`。有了集表就跑 `scripts/preview_index.py`，再写 `parts/1-preview.md`（`templates/preview.md`），可与第 3 步并行。
 3. 按 world.md 的集表划幕：每幕一份；超过 50 节的幕按集拆成 `actNNa`、`actNNb`。所有 `templates/write-act.md` **一次并行发出**。
 4. 全部交回后，跑 `assemble.py <O> <book_dir>`、`check.py`、`forward.py`，再对每幕跑 `concepts.py`。有问题的，按 `templates/revise-act.md` **一次性**把各幕的问题行发回对应作者（`forward.py --only parts/actNN.md` 出该幕的候选；用 SendMessage 续用原作者，它手上有上下文）。
 5. 抽 1–2 页 PDF 转 PNG 看排版，交付。读者再提要求时，先改 SPEC，再按"读者反馈怎么落"处理。

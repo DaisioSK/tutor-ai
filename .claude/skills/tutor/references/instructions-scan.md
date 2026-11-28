@@ -64,7 +64,7 @@
 
 关键词和定义人人能讲，一门课独有的是**主讲人怎样把它组织起来**：开场问题、为什么从 A 转到 B（"Why …?""Limitation""Fallacy""But:" 这类过渡页）、每个例子承担哪一步、老师的直觉原话、哪里埋伏笔。这些散在路标/过渡/学习目标/总结页里——它们在 Phase 2.5 是豁免页，但在这里是主要证据。
 
-- 按 `.claude/skills/full-learn/templates/lecture-flow.md` 每 2–3 讲派一个 agent 并行，产出 `output/{课程名}/lecture-flow/L{N}.md`（与 full-learn 共享，已存在且课件未变就跳过）。
+- 按 `${CLAUDE_SKILL_DIR}/references/lecture-flow-template.md` 每 2–3 讲派一个 agent 并行，产出 `output/{课程名}/lecture-flow/L{N}.md`（与 full-learn 共享，已存在且课件未变就跳过）。
 - 每份逐步评价老师讲得好 / 跳步 / 缺动机：下游默认沿用老师的讲法，按评价有理由地改进，不照抄也不推翻。
 - 收回后抽查：每讲 3 条引文或数字回原 PDF 核对。
 

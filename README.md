@@ -9,7 +9,7 @@
 
 tutor-ai is a set of [Claude Code](https://docs.claude.com/en/docs/claude-code) skills that turn a course's lecture slides (PDF) into structured study material: a concept map with prerequisites, a teaching handout that tells the whole course as one story, worked-exercise breakdowns, and a printable exam cheat sheet. It is meant for a student who has to understand a dense course quickly and only has the slides to go on (no textbook, little time), and who wants every claim in the generated material to point back to a slide page they can check.
 
-The skill instructions and the generated material are written in Chinese, with English technical terms kept alongside. The pipeline itself does not depend on the language of the slides.
+**Language.** tutor-ai was developed in Chinese, and its writing rules are written and tuned in Chinese. English is the default language for users: the `tutor` skill replies in the language you write in (English when it can't tell), and every file it writes comes in English with the Chinese original alongside. Markdown and PDF deliverables get a separate English copy next to the Chinese one (`teach.en/`, `cheatsheet.en/`, `course-outline.en.md`, …); the English copy is translated from the Chinese one and checked by a script (`check_en.py`) for the same structure, the same slide-page citations and no untranslated text. The other three skills (`full-learn`, `story-cards`, `drill-paradigm`) still produce Chinese only. The pipeline itself does not depend on the language of the slides.
 
 ## How it works
 
@@ -28,7 +28,7 @@ courses/<course>/*.pdf
         └─► cheatsheet   compact printable sheet for an open-book exam
 ```
 
-Generated files go to `output/<course>/`.
+Generated files go to `output/<course>/`; English copies sit next to the Chinese ones with an `.en` suffix.
 
 ### Skills
 
@@ -39,13 +39,24 @@ Generated files go to `output/<course>/`.
 | `story-cards` | Adapts a `full-learn` book into one story world (for example, a restaurant) told across the whole course, one card per section: the story on the left; on the right the technical points, how the metaphor maps onto the concept and where it breaks down, and a small worked calculation. Output is HTML plus a phone-sized PDF. |
 | `drill-paradigm` | After you finish a practice problem, writes a short step-by-step "how to do this type of problem" summary at the end of the problem file and merges it into a single exercise cheat sheet. |
 
+**Dependencies between the skills.** `tutor` and `full-learn` each stand alone. `drill-paradigm` uses `tutor`'s scripts, so install it next to `tutor`. `story-cards` takes a finished `full-learn` book as its input, so install it next to `full-learn` and run `full-learn` first.
+
+```
+tutor ──(optional)──> drill-paradigm      full-learn ──> story-cards
+```
+
 ### Running it
 
-Requirements: Claude Code, Python 3.8+. `extract.py` installs `pymupdf`, `python-docx` and `python-pptx` if they are missing. PDF output needs `markdown`, `weasyprint` and `pymdown-extensions`, plus a CJK font (Noto Sans CJK or similar).
+Requirements: Claude Code, Python 3.8+, and the Python packages in each skill's `requirements.txt` (`python3 -m pip install -r .claude/skills/tutor/requirements.txt`). Nothing is installed for you: if a package is missing, the scripts fall back where they can and print the install command at the end. PDF output also needs a CJK font for the Chinese copy (Noto Sans CJK or similar).
 
-1. Clone this repo and open it in Claude Code. The skills live in `.claude/skills/`, so they are picked up automatically.
-2. Put the slides in `courses/<course>/`, for example `courses/operating-systems/`.
-3. Run the commands from the repo root:
+Install the skills one of two ways:
+- **Whole repo:** clone it and open it in Claude Code. The skills live in `.claude/skills/`, so they are picked up automatically.
+- **Single skills:** copy a skill folder (for example `.claude/skills/tutor/`) into `~/.claude/skills/`. It then works from any folder; keep the pairs above together.
+
+Then:
+
+1. Put the slides in `courses/<course>/` under the folder you run Claude Code from, for example `courses/operating-systems/`.
+2. Run the commands from that folder:
 
 ```
 /tutor operating-systems scan        # extract slides, build the concept map
@@ -93,7 +104,7 @@ After the review, several fixes were added. `scan` now has to write a page-to-co
 
 ```
 .claude/skills/
-  tutor/          main skill: SKILL.md, references/ (per-command instructions), scripts/
+  tutor/          main skill: SKILL.md, references/ (per-command instructions), scripts/, requirements.txt
   full-learn/     book pipeline: core/, modules/, templates/, scripts/
   story-cards/    story adaptation: SPEC.md, templates/, scripts/
   drill-paradigm/ per-exercise summaries

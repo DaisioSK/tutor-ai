@@ -2,7 +2,7 @@
 
 > 调度者：填好 `{…}` 整份发出。
 
-根目录 R = `{R}`，书 B = `{B}`（full-learn 的 `book/`），工作区 W = `{W}`（full-learn 工作区），产物目录 O = `{O}`，skill S = `R/.claude/skills/story-cards`。用 Write/Edit 写文件。
+根目录 R = `{R}`，书 B = `{B}`（full-learn 的 `book/`），工作区 W = `{W}`（full-learn 工作区），产物目录 O = `{O}`，skill S = `{S}`（story-cards 的 skill 目录）。用 Write/Edit 写文件。
 
 ## 读者
 {读者一句：取 W/reader.md 的起点与目的}。他想像读故事一样把整门课过一遍，同时拿到真正的知识。

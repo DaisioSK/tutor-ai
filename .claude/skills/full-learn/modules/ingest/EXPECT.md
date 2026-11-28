@@ -4,7 +4,7 @@
 
 | id | 验收标准（可判定的一句话） | 检验方式 | 不过时回到 |
 |---|---|---|---|
-| E-INGEST-01 | 无参数时列出 `courses/` 下全部课程；课程目录不存在时提示创建并放入课件后停止；找不到 Python 时提示安装 Python 3.8+；Python 按 `which python3 \|\| which python` → Windows 安装目录 → miniconda → pyenv 定位；缺依赖由脚本自动安装、失败只告警 | self（分别以无参数、不存在的课程名调用一次，核对输出文案；查 extract.py 的 `ensure_dependency` 与 UTF-8 设置仍在） | PARADIGM §方法 0 |
+| E-INGEST-01 | 无参数时列出 `courses/` 下全部课程；课程目录不存在时提示创建并放入课件后停止；找不到 Python 时提示安装 Python 3.8+；Python 按 `which python3 \|\| which python` → Windows 安装目录 → miniconda → pyenv 定位；缺依赖不自动安装：走后备提取，结束时打印缺的包和安装命令 | self（分别以无参数、不存在的课程名调用一次，核对输出文案；查 extract.py 的 `ensure_dependency` 与 UTF-8 设置仍在） | PARADIGM §方法 0 |
 | E-INGEST-02 | 已有 `_manifest.json` 且文件清单与源目录一致时不重新提取，只补缺失产物；新课件到达时裁图用 `--only` 增量补 | script(todo): verify_ingest.py#idempotent（比对 manifest.files + skipped 与源目录 walk 结果的文件集与大小/mtime） | PARADIGM §方法 0 |
 | E-INGEST-03 | 用自带 `extract.py` / `extract_figures.py` 提取，两个脚本都传课程根目录，产物落在 `output/<课>/full-learn/raw/`，且 T1 列出的文件（`*.txt`、`visuals/`、`_manifest.json`、`_visual_pages.json`、`_visual_notes.md`）齐全；ingest 只搬运，不产出节点/图谱 | script(todo): verify_ingest.py#layout | PARADIGM §方法 1 |
 | E-INGEST-04 | `raw/_figures.json` 与 `raw/figures/` 存在且晚于所有源 PDF 的 mtime；缺席即 FAIL；`_figures.json` 中每条记录指向的 PNG 存在且名为 `<stem>_p<N>_f<k>.png` | script(todo): verify_ingest.py#figures_present | PARADIGM §方法 2 |

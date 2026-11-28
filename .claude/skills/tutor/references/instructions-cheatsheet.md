@@ -441,7 +441,7 @@ solution 里常有四舍五入过的 hint（"取 ξ = 0.87"），自己精确算
 **Step 3.3 — 编译 PDF**:
 
 ```bash
-python3 .claude/skills/tutor/scripts/compile_cheatsheet_pdf.py \
+python3 ${CLAUDE_SKILL_DIR}/scripts/compile_cheatsheet_pdf.py \
     output/{课程名}/cheatsheet \
     output/{课程名}/cheatsheet/{课程}-{考试}-cheatsheet.pdf
 ```

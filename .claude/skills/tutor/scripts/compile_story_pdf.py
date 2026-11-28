@@ -7,6 +7,7 @@ Usage:
     python3 compile_story_pdf.py <course_teach_dir> [output_pdf_path]
     python3 compile_story_pdf.py <course_teach_dir> [output_pdf_path] --only <N-slug.md>   # 单讲模式
     ... --no-goals                                                                     # 不打印 ✅ 教学目标块
+    ... --lang en                                                                      # 英文版: 页面标签/封面/目录换成英文 (内容由 teach.en/ 的 MD 提供)
     python3 compile_story_pdf.py <assignment_prep_dir> --prep                              # 作业预备模式
 
 Merges:
@@ -271,7 +272,7 @@ IMG_PARA_RE = re.compile(r'<p>\s*(<img\b[^>]*\balt="([^"]*)"[^>]*>)\s*</p>')
 def wrap_figures(html: str) -> str:
     def repl(m):
         img, alt = m.group(1), m.group(2)
-        cls = "fig fig-slide" if re.search(r"课件\s*p\d", alt) else "fig fig-own"
+        cls = "fig fig-slide" if re.search(r"(?:课件|[Ss]lides?)\s*p\.?\s*\d", alt) else "fig fig-own"
         return f'<figure class="{cls}">{img}<figcaption>{alt}</figcaption></figure>'
     return IMG_PARA_RE.sub(repl, html)
 
@@ -348,7 +349,7 @@ def tag_blockquote_roles(html: str) -> str:
         role = next((r for mk, r in BQ_ROLE_MARKERS if head.startswith(mk)), None)
         # 大纲的「必须带走的 N 条」也以 🎯 开头, 但它不是考试提醒 —— 顶着"考前必看"
         # 的标签会让读者以为这是一张考点清单, 而它是全讲的认知锚点。单独成一类。
-        if role == "exam" and "必须带走" in head:
+        if role == "exam" and ("必须带走" in head or re.search(r"(?i)must[- ]take|takeaway", head)):
             role = "takeaway"
         if role is None:
             role = next((r for mk, r in BQ_LEGACY_HEADS if head.startswith(mk)), None)
@@ -968,6 +969,50 @@ a.xref {{
 """
 
 
+# ---------- 英文版 (--lang en) ----------
+# 内容由英文 MD 提供；这里只换编译器自己印上去的标签。都是整串精确替换，
+# 英文正文里不会出现这些中文串，所以不会误伤内容。
+LANG = "zh"
+UI_EN = {
+    'lang="zh-CN"': 'lang="en"',
+    "跟着熟手想一遍 · Assignment Prep": "Think it through with an expert · Assignment Prep",
+    "教学故事链 · Story Chain": "Story Chain",
+    "按顺序读; 遇到 ▶ 就停下来自己写": "Read in order; at each ▶ stop and write it yourself",
+    "点击\u201cArc N\u201d、\u201c§N\u201d、\u201cKP-X.Y\u201d可跳转": "Tap \u201cArc N\u201d, \u201c§N\u201d or \u201cKP-X.Y\u201d to jump",
+    "📑 目录": "📑 Contents",
+    "📋 知识点索引": "📋 Knowledge-point index",
+    "全课程知识图谱": "Course knowledge graph",
+    "实线=依赖递进 | 粗线=实现支撑 | 虚线=对比并列 | 点线=组成使用":
+        "solid = builds on | bold = implemented by | dashed = contrasted with | dotted = composed of / uses",
+    # CSS 标签
+    '"课件原图"': '"Slide figure"',
+    '"自绘"': '"Own drawing"',
+    '"导读 · 先看这行再决定怎么读"': '"Guide · read this line first, then decide how to read"',
+    '"核心角色 · 忘了公式靠这句重建"': '"Core role · rebuild the formula from this line"',
+    '"打个比方 · 辅助消化"': '"Analogy · to help it sink in"',
+    '"换气 · 轻松读 · 跳过不影响主线"': '"Breather · light read · safe to skip"',
+    '"真实场景 · 概念落地"': '"Real-world case · the concept in practice"',
+    '"陷阱 · 考前扫一遍"': '"Pitfall · scan before the exam"',
+    '"师门心法 · 进阶 · 考试不考 · 想真正懂再读"': '"Insider insight · advanced · not examined · for real understanding"',
+    '"定义 · 速查"': '"Definition · quick lookup"',
+    '"要懂多深 · 投入校准"': '"How deep to go · calibrate your effort"',
+    '"考试提醒 · 考前必看"': '"Exam note · read before the exam"',
+    '"本讲要点 · 读完能自己说出来"': '"Key takeaways · say them in your own words"',
+    '"小补充 · 知道存在即可"': '"Side note · just know it exists"',
+    '"发散 · 课件外延伸"': '"Beyond the slides · extension"',
+    " · 作业预备": " · Assignment Prep",
+    " · 教学故事链": " · Story Chain",
+}
+
+
+def localize(text: str) -> str:
+    if LANG != "en":
+        return text
+    for zh, en in UI_EN.items():
+        text = text.replace(zh, en)
+    return text
+
+
 # ---------- Main ----------
 
 def main():
@@ -979,7 +1024,11 @@ def main():
     prep = "--prep" in argv                   # 作业预备模式: 换掉讲义封面文案
     if prep:
         argv.remove("--prep")
-    global NO_GOALS
+    global NO_GOALS, LANG
+    if "--lang" in argv:                      # --lang en: 英文版 (输入是 teach.en/ 这类英文 MD 目录)
+        i = argv.index("--lang")
+        LANG = argv[i + 1]
+        del argv[i:i + 2]
     NO_GOALS = "--no-goals" in argv           # 不把 ✅ 教学目标块印进 PDF (MD 里仍保留)
     if NO_GOALS:
         argv.remove("--no-goals")
@@ -1015,14 +1064,14 @@ def main():
         print(f"✓ Indexed {len(kp_map)} knowledge points for cross-linking", file=sys.stderr)
 
     course_name = teach_dir.parent.name
-    title = course_name.replace("-", " ").title() + (" · 作业预备" if prep else " · 教学故事链")
+    title = localize(course_name.replace("-", " ").title() + (" · 作业预备" if prep else " · 教学故事链"))
     if only:
         first_h1 = re.search(r"^#\s+(.+)$", arc_files[0][1].read_text(encoding="utf-8"), re.M)
         title = first_h1.group(1).strip() if first_h1 else arc_files[0][1].stem
 
     cjk_font, cjk_paths = find_cjk_font()
-    html_doc = build_full_html(index_path, arc_files, title, kp_map, appendix_files, teach_dir, prep)
-    css = build_css(cjk_font, cjk_paths)
+    html_doc = localize(build_full_html(index_path, arc_files, title, kp_map, appendix_files, teach_dir, prep))
+    css = localize(build_css(cjk_font, cjk_paths))
 
     font_config = FontConfiguration()
     HTML(string=html_doc, base_url=str(teach_dir)).write_pdf(

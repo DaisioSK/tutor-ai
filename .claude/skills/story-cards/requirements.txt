@@ -1,0 +1,4 @@
+# story-cards skill — Python dependencies (Python 3.8+); also requires the full-learn skill
+markdown
+weasyprint
+# Chinese PDFs need a CJK font such as Noto Sans CJK

@@ -15,7 +15,7 @@
 - 不改正文、心智卡、挑战。
 
 ## 自查
-`python3 .claude/skills/full-learn/scripts/verify_book.py {Wrel} --quiet`：`world_model`、`challenge` 无 WARN，不新增 FAIL。
+`python3 {S}/scripts/verify_book.py {Wrel} --quiet`：`world_model`、`challenge` 无 WARN，不新增 FAIL。
 
 ## 交付（≤8 行）
 三版原文（约 1/4、1/2、末章）；verify 结果。

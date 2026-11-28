@@ -343,7 +343,7 @@ Assignment 通常是**简化教学版**, 业界用的是**工程成熟版**。**
 复用 `scripts/compile_story_pdf.py`:
 
 ```bash
-python3 .claude/skills/tutor/scripts/compile_story_pdf.py output/{课程名}/assignment{N}/teach
+python3 ${CLAUDE_SKILL_DIR}/scripts/compile_story_pdf.py output/{课程名}/assignment{N}/teach
 ```
 
 输出: `output/{课程名}/assignment{N}/teach/full-story.pdf`

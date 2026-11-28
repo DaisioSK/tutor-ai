@@ -2,7 +2,7 @@
 
 > 调度者：把 `{…}` 填好整份作为 prompt 发出，不另写说明。规则全在范式里，这里只给读什么、写什么、交什么。
 
-根目录 R = `{R}`，skill S = `R/.claude/skills/full-learn`，工作区 W = `{W}`。跑 Python：`{PY}`。改 md 一律用 Edit/Write 工具（经 shell 内嵌 python/sed 写文本会吞 LaTeX 反斜杠）。
+根目录 R = `{R}`，skill S = `{S}`（full-learn 的 skill 目录），工作区 W = `{W}`。跑 Python：`{PY}`。改 md 一律用 Edit/Write 工具（经 shell 内嵌 python/sed 写文本会吞 LaTeX 反斜杠）。
 
 ## 你是谁
 这本书的作者（core 范式的人设）。这次写第 {A}–{B} 章（块「{块名}」，第 {K} 卷），按章序一章一章写完；块末那章收章写 🌳 块小结（{写不写块小结}）。
@@ -23,9 +23,9 @@
 `W/book/<NN>-<slug>.md`，一遍写全——开章（骨架、boss、⚔️ 挑战与揭晓）、每节（🗺️ 路线、承重节的 🤔 先猜）、收章（🧠 心智卡、{块小结行}「世界模型 v{N}」先空着留给统一作者、现在去打）。格式与写法以 chapter / section / devices 范式为准。
 
 ## 自查（每章）
-1. 跑 `python3 .claude/skills/full-learn/scripts/verify_book.py {Wrel} --chapter <N> --quiet`，修到无 FAIL（`world_model` 的 WARN 是预期的）。
+1. 跑 `python3 {S}/scripts/verify_book.py {Wrel} --chapter <N> --quiet`，修到无 FAIL（`world_model` 的 WARN 是预期的）。
 2. 过一遍四份 EXPECT 的 self 条目；**只把没过、改过的**写进 `W/audit/self-ch<NN>.md`（一行一条：id · 问题 · 怎么改的），末行"其余 self 条目通过"。section 的逐节推理链复盘照 section 范式每节一行 ✓/✗。
-3. 编单章 PDF（用编译锁：`W/work/tmp/compile.lock` 存在就等，跑时建、跑完删）：`python3 .claude/skills/full-learn/scripts/compile_story_pdf.py {Wrel} --only <N> --no-gate 2>&1 | tail -4`。只在 verify_pdf 报问题、或本章有新画法（骨架图 / 小树图 / 大表）时，才把**那一页**转 PNG 看。
+3. 编单章 PDF（用编译锁：`W/work/tmp/compile.lock` 存在就等，跑时建、跑完删）：`python3 {S}/scripts/compile_story_pdf.py {Wrel} --only <N> --no-gate 2>&1 | tail -4`。只在 verify_pdf 报问题、或本章有新画法（骨架图 / 小树图 / 大表）时，才把**那一页**转 PNG 看。
 4. 临时文件放 `W/work/tmp/`，名字带章号前缀。
 
 ## 交付（每章 ≤5 行）

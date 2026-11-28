@@ -29,7 +29,7 @@
 ### 1. extract — 文本 + 图重页截图
 
 ```bash
-python3 .claude/skills/full-learn/scripts/extract.py courses/<课> output/<课>/full-learn/raw
+python3 ${CLAUDE_SKILL_DIR}/scripts/extract.py courses/<课> output/<课>/full-learn/raw
 ```
 
 传**课程根目录**，不要自己往下指；脚本处理目录约定：有 `lecture/` 就降层以它为根，stem 与平铺时一致（已写正文的图路径不失效）；递归扫描子目录；`references/ reference/ books/ textbooks/` 跳过提取但逐文件登记 `skipped`；`assignment*/ labs/ lab/` 是否纳入由范围声明决定（见判断准则）；隐藏文件与 `:Zone.Identifier` 跳过；`.ipynb .py .java .js .ts .yml .yaml .json .toml` 登记为"LLM 直接 Read"；其他扩展名登记 `skipped` 并写原因；无可提取文件 → WARN 并 0 退出。单文件异常不中断全局，记 `status=error`，有警告记 `warn`。
@@ -43,7 +43,7 @@ python3 .claude/skills/full-learn/scripts/extract.py courses/<课> output/<课>/
 ### 2. figures — 裁原图
 
 ```bash
-python3 .claude/skills/full-learn/scripts/extract_figures.py courses/<课> output/<课>/full-learn/raw [--only <子串>] [--dpi 220]
+python3 ${CLAUDE_SKILL_DIR}/scripts/extract_figures.py courses/<课> output/<课>/full-learn/raw [--only <子串>] [--dpi 220]
 ```
 
 分工：extract 管文本 + 整页截图；extract_figures 只读 PDF、不改 txt 与 manifest、可随时重跑，把图形区域（位图 / 矢量簇 + 贴边标签）裁成 `figures/<stem>_p<N>_f<k>.png`（k 从上到下、从左到右）并写 `_figures.json`（每条记 source / page / index / kind / bbox / page_ratio / text_inside / looks_like_table）。只从 PDF 裁。两个脚本的目录约定与 stem 规则必须一致（stem 统一 slugify 为 `[A-Za-z0-9_-]`，防空格断开 Markdown 图片路径）。

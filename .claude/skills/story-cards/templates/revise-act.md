@@ -2,7 +2,7 @@
 
 > 调度者：读者提了新要求，先改 `SPEC.md`（与能机读的检查），再每幕发一份。`{改什么}` 写 SPEC 的条号和一句话，不在这里重述规则。原作者还在就用 SendMessage 续用它；不在就发这份给新 agent。
 
-根目录 R = `{R}`，书 B = `{B}`，产物目录 O = `{O}`，skill S = `R/.claude/skills/story-cards`。跑 Python：`{PY}`。用 Write/Edit 改文件（经 shell 写文本会吞反斜杠）。
+根目录 R = `{R}`，书 B = `{B}`，产物目录 O = `{O}`，skill S = `{S}`（story-cards 的 skill 目录）。跑 Python：`{PY}`。用 Write/Edit 改文件（经 shell 写文本会吞反斜杠）。
 
 ## 你改什么
 只改 `O/parts/act{NN}.md`（第 {a}–{b} 章）。这次要做到：{改什么，如"SPEC 第 5 条 不超前引用；第 6、12a 条 加第 5 列计算样例"}。

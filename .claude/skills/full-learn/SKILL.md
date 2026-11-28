@@ -93,7 +93,7 @@ token 主要花在"每个 agent 都把 skill 重读一遍"上，所以按角色�
 - ⏸1 脊柱审阅——脊柱是几页的"章 → 节 → 入口问题"清单，路径错了在这里改最便宜。
 - ⏸2 样章审阅——用户读第一章，确认"顺不顺、爽不爽"，反馈回写到对应模块的 PARADIGM 再批量写。
 
-**写书的派工单位是块，不是章。** spine 定下的块（2–5 章同一个问题）就是一份活：一个作者照 `templates/write.md` 读一次范式，按章序写完块里的章（块超过 3 章就拆成两份，块末那份写 🌳 块小结）；块与块并行。每章**一遍写全**——骨架、出手块（⚔️ 🗺️ 🤔 🧠）、块小结都在写作时写，不事后补一轮。全部写完，派**一个** agent 照 `templates/world-model.md` 按章序补世界模型 vN 与先回忆（它只读骨架段与卡片）；冷读按块派（`templates/cold-read.md`）。调度者发模板，不另写长说明；跨章协调靠工作区的 case-bible / xchapter-notes / errata / decisions 四个文件。
+**写书的派工单位是块，不是章。** spine 定下的块（2–5 章同一个问题）就是一份活：一个作者照 `templates/write.md` 读一次范式，按章序写完块里的章（块超过 3 章就拆成两份，块末那份写 🌳 块小结）；块与块并行。每章**一遍写全**——骨架、出手块（⚔️ 🗺️ 🤔 🧠）、块小结都在写作时写，不事后补一轮。全部写完，派**一个** agent 照 `templates/world-model.md` 按章序补世界模型 vN 与先回忆（它只读骨架段与卡片）；冷读按块派（`templates/cold-read.md`）。调度者发模板，不另写长说明（模板里的 `{S}` 填本 skill 目录，即 `${CLAUDE_SKILL_DIR}` 的实际路径）；跨章协调靠工作区的 case-bible / xchapter-notes / errata / decisions 四个文件。
 
 **每个模块的完成定义**: 产物符合 CONTRACTS.md + 本模块 EXPECT 全过 + core EXPECT 全过。没过就修，不交付。
 

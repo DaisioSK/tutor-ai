@@ -1,0 +1,14 @@
+# tutor skill — Python dependencies (Python 3.8+)
+# Install:  python3 -m pip install -r requirements.txt
+# Slide extraction
+pymupdf
+python-docx
+python-pptx
+pdfminer.six        # optional fallback when pymupdf is unavailable
+# PDF output (story, cheatsheet, drill)
+markdown
+pymdown-extensions
+weasyprint
+matplotlib
+Pillow
+# Also needed for Chinese PDFs: a CJK font such as Noto Sans CJK (fonts-noto-cjk on Debian/Ubuntu)

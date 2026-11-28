@@ -2,7 +2,7 @@
 
 > 调度者：每幕一份，填好 `{…}` 整份发出。大幕（> 50 节）按集拆成两份并行，文件名 `act03a` / `act03b`。
 
-根目录 R = `{R}`，书 B = `{B}`，速查册 C = `{C 或"无"}`，产物目录 O = `{O}`，skill S = `R/.claude/skills/story-cards`。跑 Python：`{PY}`。用 Write/Edit 写文件（经 shell 写文本会吞反斜杠）。
+根目录 R = `{R}`，书 B = `{B}`，速查册 C = `{C 或"无"}`，产物目录 O = `{O}`，skill S = `{S}`（story-cards 的 skill 目录）。跑 Python：`{PY}`。用 Write/Edit 写文件（经 shell 写文本会吞反斜杠）。
 
 ## 你写什么
 `O/parts/act{NN}.md`：第 {X} 幕（卷 {X}，第 {a}–{b} 章，集 {i}–{j}）。只写这一份文件。
