@@ -85,8 +85,6 @@ The skill was developed in Chinese; English is the default for you.
 - `scripts/`: slide extraction, PDF builders and checks.
 - `requirements.txt`: Python packages.
 
-## Source and license
-
-Source, showcase and issues: https://github.com/DaisioSK/tutor-ai
+## License
 
 MIT License, see `LICENSE`.
